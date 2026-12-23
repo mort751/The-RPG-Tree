@@ -28,12 +28,14 @@ addLayer("e", {
         let x = player[this.layer].kills
         return new Decimal(10).mul(Decimal.pow(1.125, x)).round()
     },
+    capHp() {
+        if(player[this.layer].hp.gt(tmp[this.layer].getMaxHp)) player[this.layer].hp = tmp[this.layer].getMaxHp
+    },
     killEnemy() {
         if (player[this.layer].hp.lte(0)) {
             player[this.layer].kills = player[this.layer].kills.add(tmp[this.layer].killGain)
-            let x = player[this.layer].kills
             player[this.layer].points = player[this.layer].points.add(tmp[this.layer].gainMult.pow(tmp[this.layer].gainExp))
-            player[this.layer].hp = new Decimal(10).mul(Decimal.pow(1.125, x)).round()
+            player[this.layer].hp = tmp[this.layer].getMaxHp.mul(2)
             player.points = player.points.add(getKillGain())
         }
     },
