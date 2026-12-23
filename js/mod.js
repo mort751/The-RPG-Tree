@@ -46,7 +46,7 @@ function getPointGen() {
 	return gain
 }
 
-function getDamageGen() {
+function getDamage() {
 	let damage = new Decimal(1)
 	return damage
 }

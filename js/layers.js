@@ -33,8 +33,13 @@ addLayer("e", {
         direction: RIGHT,
         width: 300,
         height: 30,
-        progress() { return player.points.div(10) },
-        fillStyle: {"background-color": "lightblue"},
+        progress() { return player[this.layer].hp.div(player[this.layer].maxHp) },
+        fillStyle: {"background-color": "#4BDC13"},
     },
+    },
+    clickables: {
+    11: {
+        display() { return "Deal " + format(getDamage()) + " damage" },
+    }
     }
 })
