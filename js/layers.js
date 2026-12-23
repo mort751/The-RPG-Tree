@@ -26,7 +26,12 @@ addLayer("ach", {
     12: {
         name: "Five Finger Punches",
         done() { return buyableEffect('s', 11).gte(5) },
-        tooltip: "Reach Level 5 Strength."
+        tooltip: "Reach Level 5 Strength. <i>Reward: Deal 10% more danage.</i>"
+    },
+    13: {
+        name: "Violence isn't always the answer",
+        done() { return player.s.upgrades.length>=1 },
+        tooltip: "Unlock a second skill."
     },
     }
 })
@@ -40,6 +45,8 @@ addLayer("e", {
 		points: new Decimal(0),
         hp: new Decimal(10),
         kills: new Decimal(0),
+        level: new Decimal(1),
+        maxLevel: new Decimal(1)
     }},
     color: "#4BDC13",
     requires: new Decimal(10), // Can be a function that takes requirement increases into account
@@ -59,17 +66,22 @@ addLayer("e", {
     row: 0, // Row the layer is in on the tree (0 is the first row)
     layerShown() { return true },
     getMaxHp() {
-        let x = player[this.layer].kills
-        return new Decimal(10).mul(Decimal.pow(1.125, x)).round()
+        let x = player[this.layer].level.sub(1).max(0)
+        return new Decimal(10).mul(Decimal.pow(1.05, x)).ceil()
     },
     capHp() {
         if(player[this.layer].hp.gt(tmp[this.layer].getMaxHp)) player[this.layer].hp = tmp[this.layer].getMaxHp
+    },
+    capLevel() {
+        if(player[this.layer].level.gt(player[this.layer].maxLevel)) player[this.layer].level = player[this.layer].maxLevel
     },
     killEnemy() {
         if (player[this.layer].hp.lte(0)) {
             player[this.layer].kills = player[this.layer].kills.add(tmp[this.layer].killGain)
             player[this.layer].points = player[this.layer].points.add(tmp[this.layer].gainMult.pow(tmp[this.layer].gainExp))
             player[this.layer].hp = tmp[this.layer].getMaxHp.mul(2)
+            player[this.layer].maxLevel = player[this.layer].maxLevel.add(1)
+            if(player[this.layer].level.eq(player[this.layer].maxLevel.sub(1))) player[this.layer].level = player[this.layer].level.add(1)
             player.points = player.points.add(getKillGain())
         }
     },
@@ -77,10 +89,15 @@ addLayer("e", {
         let gain = 1
         return gain
     },
+    update(diff) {
+        player[this.layer].hp = player[this.layer].hp.sub((getDamage().mul(getAttackSpeed())).mul(diff))
+    },
     tabFormat: [
     "blank",
     ["bar", "hpBar"],
-    "blank", "blank",
+    "blank", 
+    ["display-text", function() { return "Enemy Level: " + player.e.level + "/" + player.e.maxLevel }],
+    "blank",
     ['clickable', 11],
     "blank",
     ["display-text", function() { return "You have killed " + player.e.kills + " " + (player.e.kills.eq(1)? "enemy":"enemies") }],
@@ -100,7 +117,39 @@ addLayer("e", {
         display() { return "Deal " + format(getDamage()) + " damage" },
         canClick() { return true },
         onClick() { player[this.layer].hp = player[this.layer].hp.sub(getDamage()) }
-    }
+    },
+    21: {
+        display() { return "Go back 1 Level" },
+        canClick() { return true },
+        onClick() { 
+            player[this.layer].level = player[this.layer].level.sub(1) 
+            player[this.layer].hp = tmp[this.layer].getMaxHp.mul(2)
+        }
+    },
+    22: {
+        display() { return "Go back to Level 1" },
+        canClick() { return true },
+        onClick() { 
+            player[this.layer].level = new Decimal(1) 
+            player[this.layer].hp = tmp[this.layer].getMaxHp.mul(2)
+        }
+    },
+    23: {
+        display() { return "Go forward 1 Level" },
+        canClick() { return true },
+        onClick() { 
+            player[this.layer].level = player[this.layer].level.add(1) 
+            player[this.layer].hp = tmp[this.layer].getMaxHp.mul(2)
+        }
+    },
+    24: {
+        display() { return "Go to Max Level" },
+        canClick() { return true },
+        onClick() { 
+            player[this.layer].level = player[this.layer].maxLevel 
+            player[this.layer].hp = tmp[this.layer].getMaxHp.mul(2)
+        }
+    },
     }
 })
 
@@ -148,7 +197,7 @@ addLayer("s", {
         title: "Strength",
         cost(x) { 
             if (x.gte(tmp[this.layer].maxStatLevel)) return new Decimal("1e308p1")
-            return new Decimal(1).mul(Decimal.pow(1.25, x)) 
+            return new Decimal(5).mul(Decimal.pow(1.1, x)) 
         },
         display() { 
             let x = getBuyableAmount(this.layer, this.id)
@@ -166,7 +215,7 @@ addLayer("s", {
         title: "Looting",
         cost(x) { 
             if (x.gte(tmp[this.layer].maxStatLevel)) return new Decimal("1e308p1")
-            return new Decimal(25).mul(Decimal.pow(1.5, x)) 
+            return new Decimal(10).mul(Decimal.pow(1.25, x)) 
         },
         display() { 
             let x = getBuyableAmount(this.layer, this.id)
@@ -177,18 +226,45 @@ addLayer("s", {
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
         effect(x) {
-            return Decimal.add(x.mul(0.2), 1)
+            return Decimal.pow(1.5, x)
         },
         unlocked() { return hasUpgrade(this.layer, 11) },
+    },
+    13: {
+        title: "Agility",
+        cost(x) { 
+            if (x.gte(tmp[this.layer].maxStatLevel)) return new Decimal("1e308p1")
+            return new Decimal(10).mul(Decimal.pow(1.5, x)) 
+        },
+        display() { 
+            let x = getBuyableAmount(this.layer, this.id)
+            let d = getDamage()
+            return (getBuyableAmount(this.layer, this.id).lt(tmp[this.layer].maxStatLevel) ? "Cost: " + format(this.cost())  + " points": "Maxxed!") + "<br>Effect: +" + format(this.effect().mul(d)) + " > +" + format(this.effect(x.add(1)).mul(d)) + " passive dps<br>Level: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/" + formatWhole(tmp[this.layer].maxStatLevel) },
+        canAfford() { return player.points.gte(this.cost()) },
+        buy() {
+            player.points = player.points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
+        effect(x) {
+            return x
+        },
+        unlocked() { return hasUpgrade(this.layer, 12) },
     },
     },
     upgrades: {
     11: {
         title: "Looting",
         description: "Unlock the Looting skill.",
-        cost: new Decimal(50),
+        cost: new Decimal(20),
         currencyDisplayName: "points",
-        currencyLocation: "player.points"
+        currencyInternalName: "points"
+    },
+    12: {
+        title: "Agility",
+        description: "Unlock the Agility skill.",
+        cost: new Decimal(20),
+        currencyDisplayName: "points",
+        currencyInternalName: "points"
     },
     }
 })

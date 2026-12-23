@@ -49,11 +49,19 @@ function getPointGen() {
 function getDamage() {
 	let dmg = new Decimal(1)
 	dmg = dmg.add(buyableEffect('s', 11))
+	if(hasAchievement('ach', 12)) dmg = dmg.mul(1.1)
 	return dmg
+}
+
+function getAttackSpeed() {
+	let rate = new Decimal(0)
+	rate = rate.add(buyableEffect('s', 13))
+	return rate
 }
 
 function getKillGain() {
     let gain = new Decimal(1)
+	gain = gain.mul(buyableEffect('s', 12))
     return gain
 }
 
