@@ -25,8 +25,16 @@ addLayer("e", {
     row: 0, // Row the layer is in on the tree (0 is the first row)
     layerShown() { return true },
     tabFormat: [
-    "main-display",
-    ["prestige-button"],
+    ["bar", "hpBar"],
     "blank",
-    ]
+    ],
+    bars: {
+    hpBar: {
+        direction: RIGHT,
+        width: 300,
+        height: 30,
+        progress() { return player.points.div(10) },
+        fillStyle: {"background-color": "lightblue"},
+    },
+    }
 })
