@@ -7,8 +7,8 @@ let modInfo = {
 
 	discordName: "",
 	discordLink: "",
-	initialStartPoints: new Decimal (10), // Used for hard resets and new players
-	offlineLimit: 1,  // In hours
+	initialStartPoints: new Decimal (0), // Used for hard resets and new players
+	offlineLimit: 24,  // In hours
 }
 
 // Set your version in num and name
@@ -49,6 +49,11 @@ function getPointGen() {
 function getDamage() {
 	let damage = new Decimal(1)
 	return damage
+}
+
+function getKillGain() {
+    let gain = 1
+    return gain
 }
 
 // You can add non-layer related variables that should to into "player" and be saved here, along with default values
