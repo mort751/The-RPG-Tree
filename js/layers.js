@@ -140,6 +140,9 @@ addLayer("s", {
     "blank",
     "upgrades"
     ],
+    componentStyles: {
+    "buyable"() { return {'height': '100px'} },
+    },
     buyables: {
     11: {
         title: "Strength",
@@ -148,7 +151,8 @@ addLayer("s", {
             return new Decimal(1).mul(Decimal.pow(1.25, x)) 
         },
         display() { 
-            return (getBuyableAmount(this.layer, this.id).lt(tmp[this.layer].maxStatLevel) ? "Cost: " + format(this.cost())  + " points": "Maxxed!") + "<br>Effect: +" + format(this.effect()) + " damage<br>Level: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/" + formatWhole(tmp[this.layer].maxStatLevel) },
+            let x = getBuyableAmount(this.layer, this.id)
+            return (getBuyableAmount(this.layer, this.id).lt(tmp[this.layer].maxStatLevel) ? "Cost: " + format(this.cost())  + " points": "Maxxed!") + "<br>Effect: +" + format(this.effect()) + " > +" + format(this.effect(x.add(1))) + " damage<br>Level: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/" + formatWhole(tmp[this.layer].maxStatLevel) },
         canAfford() { return player.points.gte(this.cost()) },
         buy() {
             player.points = player.points.sub(this.cost())
@@ -158,13 +162,33 @@ addLayer("s", {
             return x
         },
     },
+    12: {
+        title: "Looting",
+        cost(x) { 
+            if (x.gte(tmp[this.layer].maxStatLevel)) return new Decimal("1e308p1")
+            return new Decimal(25).mul(Decimal.pow(1.5, x)) 
+        },
+        display() { 
+            let x = getBuyableAmount(this.layer, this.id)
+            return (getBuyableAmount(this.layer, this.id).lt(tmp[this.layer].maxStatLevel) ? "Cost: " + format(this.cost())  + " points": "Maxxed!") + "<br>Effect: " + format(this.effect()) + "x > " + format(this.effect(x.add(1))) + "x points per kill<br>Level: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/" + formatWhole(tmp[this.layer].maxStatLevel) },
+        canAfford() { return player.points.gte(this.cost()) },
+        buy() {
+            player.points = player.points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
+        effect(x) {
+            return Decimal.add(x.mul(0.2), 1)
+        },
+        unlocked() { return hasUpgrade(this.layer, 11) },
+    },
     },
     upgrades: {
     11: {
         title: "Looting",
         description: "Unlock the Looting skill.",
-        cost: new Decimal(100),
-        
+        cost: new Decimal(50),
+        currencyDisplayName: "points",
+        currencyLocation: "player.points"
     },
     }
 })
