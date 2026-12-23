@@ -24,14 +24,9 @@ addLayer("ach", {
         tooltip: "Kill an enemy. <i>Reward: Unlock skills.</i>"
     },
     12: {
-        name: "Growing Stronger",
-        done() { return getDamage().gte(2) },
-        tooltip: "Reach 2 damage."
-    },
-    13: {
-        name: "Serial Killer",
-        done() { return player.e.kills.gte(10) },
-        tooltip: "Kill 10 enemies."
+        name: "Five Finger Punches",
+        done() { return buyableEffect('s', 11).gte(5) },
+        tooltip: "Reach Level 5 Strength."
     },
     }
 })
@@ -136,22 +131,24 @@ addLayer("s", {
     row: 1, // Row the layer is in on the tree (0 is the first row)
     layerShown() { return player.e.kills.gte(1) },
     maxStatLevel() {
-        let max = new Decimal(1)
+        let max = new Decimal(100)
         return max.ceil()
     },
     tabFormat: [
     "blank",
-    "buyables"
+    "buyables",
+    "blank",
+    "upgrades"
     ],
     buyables: {
     11: {
-        title: "Damage",
+        title: "Strength",
         cost(x) { 
             if (x.gte(tmp[this.layer].maxStatLevel)) return new Decimal("1e308p1")
             return new Decimal(1).mul(Decimal.pow(1.25, x)) 
         },
         display() { 
-            return (getBuyableAmount(this.layer, this.id).lt(tmp[this.layer].maxStatLevel) ? "Cost: " + format(this.cost())  + " points": "Maxxed!") + "<br>Effect: +" + format(this.effect()) + " damage<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/" + formatWhole(tmp[this.layer].maxStatLevel) },
+            return (getBuyableAmount(this.layer, this.id).lt(tmp[this.layer].maxStatLevel) ? "Cost: " + format(this.cost())  + " points": "Maxxed!") + "<br>Effect: +" + format(this.effect()) + " damage<br>Level: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/" + formatWhole(tmp[this.layer].maxStatLevel) },
         canAfford() { return player.points.gte(this.cost()) },
         buy() {
             player.points = player.points.sub(this.cost())
@@ -160,6 +157,14 @@ addLayer("s", {
         effect(x) {
             return x
         },
+    },
+    },
+    upgrades: {
+    11: {
+        title: "Looting",
+        description: "Unlock the Looting skill.",
+        cost: new Decimal(100),
+        
     },
     }
 })
