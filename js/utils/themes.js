@@ -1,5 +1,5 @@
 // ************ Themes ************
-var themes = ["default", "aqua"]
+var themes = ["default", "aqua", "verdant"]
 
 var colors = {
 	default: {
@@ -21,6 +21,16 @@ var colors = {
 		locked: "#c4a7b3",
 		background: "#001f3f",
 		background_tooltip: "rgba(0, 15, 31, 0.75)",
+	},
+	verdant: {
+		1: "#a6f5a7",
+		2: "#8fbf9c",
+		3: "#407a4e",
+		color: "#bfffc3",
+		points: "#eeffdf",
+		locked: "#c4a7b3",
+		background: "#002311",
+		background_tooltip: "rgba(0, 31, 4, 0.75)",
 	},
 }
 function changeTheme() {
@@ -44,7 +54,6 @@ function switchTheme() {
 	else {
 		index ++;
 		options.theme = themes[index];
-		options.theme = themes[1];
 	}
 	changeTheme();
 	resizeCanvas();

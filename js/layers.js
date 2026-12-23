@@ -24,17 +24,18 @@ addLayer("e", {
     },
     row: 0, // Row the layer is in on the tree (0 is the first row)
     layerShown() { return true },
-    killEnemy() {
-        if (player[this.layer].hp.lte(0)) {
-            player[this.layer].hp = tmp[this.layer].getMaxHp
-            player[this.layer].kills = player[this.layer].kills.add(tmp[this.layer].killGain)
-            player[this.layer].points = player[this.layer].points.add(tmp[this.layer].gainMult.pow(tmp[this.layer].gainExp))
-            player.points = player.points.add(getKillGain())
-        }
-    },
     getMaxHp() {
         let x = player[this.layer].kills
-        return new Decimal(10).mul(Decimal.pow(1.25, x)).round()
+        return new Decimal(10).mul(Decimal.pow(1.125, x)).round()
+    },
+    killEnemy() {
+        if (player[this.layer].hp.lte(0)) {
+            player[this.layer].kills = player[this.layer].kills.add(tmp[this.layer].killGain)
+            let x = player[this.layer].kills
+            player[this.layer].points = player[this.layer].points.add(tmp[this.layer].gainMult.pow(tmp[this.layer].gainExp))
+            player[this.layer].hp = new Decimal(10).mul(Decimal.pow(1.125, x)).round()
+            player.points = player.points.add(getKillGain())
+        }
     },
     killGain() {
         let gain = 1
@@ -46,7 +47,7 @@ addLayer("e", {
     "blank", "blank",
     ['clickable', 11],
     "blank",
-    "main-display"
+    ["display-text", function() { return "You have killed " + player.e.kills + " " + (player.e.kills.eq(1)? "enemy":"enemies") }],
     ],
     bars: {
     hpBar: {
@@ -66,3 +67,4 @@ addLayer("e", {
     }
     }
 })
+
