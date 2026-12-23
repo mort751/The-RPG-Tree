@@ -47,8 +47,9 @@ function getPointGen() {
 }
 
 function getDamage() {
-	let damage = new Decimal(1)
-	return damage
+	let dmg = new Decimal(1)
+	dmg = dmg.add(buyableEffect('s', 11))
+	return dmg
 }
 
 function getKillGain() {
